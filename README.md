@@ -1,9 +1,8 @@
-# MiBDF — BackEnd, fase 5
-
-Java 21 / Spring Boot 4.0.2 / Maven / JdbcTemplate / PostgreSQL 16+. Conserva los 12 endpoints de fase 4, incluido GET foto-equipo; corrige la distincion de colaboracion en el catalogo. Autenticacion HTTP Basic por solicitud con login real PostgreSQL. Solo uso local academico: HTTP sin TLS, no exponer en red ni usar claves reales. PostgreSQL debe exigir contrasena (scram-sha-256) a los dos roles de practica en pg_hba.conf; no usar trust para ellos. No publicar secretos. Los dos logins permitidos son stephanie y fotografo_demo. 
+# MiBDF — BackEnd
+Entrega 2 del Proyecto de curso - Tecnológico de Costa Rica - Carlos Arias Rodríguez - Stephanie Villegas Chaves 2024124204
 
 ## Instalacion
-Si la fase 3 o 4 ya funciona, ejecutar solamente database/ampliacion_rest.sql y database/ampliacion_foto_equipo.sql en psql como postgres. Ambos son repetibles y no modifican registros ni tablas. Para una instalacion nueva, ejecutar en orden database/creacion_bd.sql, database/datos.sql, database/ampliacion_rest.sql y database/ampliacion_foto_equipo.sql en psql como administrador. Los scripts de practica contienen credenciales de demostracion, no usar en produccion.
+Para una instalacion nueva, ejecutar en orden database/creacion_bd.sql, database/datos.sql, database/ampliacion_rest.sql y database/ampliacion_foto_equipo.sql en psql como administrador. Los scripts de practica contienen credenciales de demostracion, no usar en produccion.
 
 Desde PowerShell, dentro de la carpeta que contiene pom.xml:
 ```
@@ -67,10 +66,3 @@ Todos reciben JSON (`Content-Type: application/json`). 400 por datos invalidos o
 {"idUsuarioFoto": 2, "idFoto": 1, "inicio": "2026-12-04T13:00:00-06:00", "minutos": 20, "software": "GIMP", "notas": null}
 ```
 
-Para foto-equipo se debe seleccionar una foto propia (la base solo permite insertar asociaciones de fotos propias) y un equipo propio o ajeno. Para sesion, foto y edicion, la clave de referencia puede pertenecer a otro usuario. `idUsuarioIdentificado` es opcional y puede ser null. No se ofrecen UPDATE ni DELETE porque los roles existentes no los autorizan y la funcionalidad solicitada es creacion y consulta.
-
-## Defensa
-Controller recibe HTTP y valida el record de entrada; Service coordina; Repository define el contrato; JdbcRepository ejecuta SQL parametrizado. RowMapper convierte las filas del catalogo y reportes a records Java. Los signos ? son parametros, las FK compuestas validan el propietario y el id de referencia, y RLS impide insertar como otro creador. El catalogo no sustituye las vistas privadas. En fase 3 se autentica cada solicitud sin cambiar SESSION_USER ni los permisos RLS.
-
-## Validacion
-La fase 2 fue ejecutada en Windows: 11 endpoints positivos y tres pruebas negativas (400, 400, 409). Fase 3 fue comprobada por la estudiante: autenticacion de ambos usuarios, rechazo de credenciales invalidas y ausentes, proyectos separados e insercion colaborativa. Fase 5 requiere compilar y probar el catalogo y el GET foto-equipo con ambos usuarios. Los scripts de creacion y datos permanecen intactos; solo se agrega una columna calculada a la vista de catalogo. No ejecutar nuevamente los scripts de creacion y datos sobre una instalacion existente.
